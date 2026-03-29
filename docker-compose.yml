@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # 1. 前端工程 (Vue 3 + Vite)
+  xiaozhi-ui:
+    build:
+      context: ./src/main/resources/web.xiaozhi-ui
+      dockerfile: Dockerfile
+    container_name: xiaozhi-ui
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./src/main/resources/web.xiaozhi-ui:/app
+      - /app/node_modules  # 防止容器内依赖被宿主机覆盖
+    environment:
+      - CHOKIDAR_USEPOLLING=true # 解决 Windows 下热更新失效问题
+    networks:
+      - xiaozhi-network
+
+  # 2. 关系型数据库 (MySQL 8)
+  mysql8:
+    image: mysql:8.0
+    container_name: mysql8
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: "guiguxiaozhi" # 自动创建数据库
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - xiaozhi-network
+
+  # 3. 聊天记录数据库 (MongoDB)
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - xiaozhi-network
+
+
+# 统一定义持久化卷
+volumes:
+  mysql_data:
+  mongo_data:
+  redis_data:
+
+# 定义网络（让容器间可以通过名称互相访问）
+networks:
+  xiaozhi-network:
+    driver: bridge

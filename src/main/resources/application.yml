@@ -1,0 +1,58 @@
+# Spring 基础配置
+spring:
+  application:
+    name: java-ai-langchain4j
+
+  # 数据库连接配置 (MySQL)
+  datasource:
+    url: jdbc:mysql://localhost:3307/guiguxiaozhi?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # MongoDB 配置 (用于存储聊天记忆/ChatMemory)
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/chat_memory_db
+
+# 服务器配置
+server:
+  port: 8080
+
+# LangChain4j 核心配置
+langchain4j:
+  # OpenAI 配置 (使用官方 Demo 演示地址)
+  open-ai:
+    chat-model:
+      api-key: demo
+      model-name: gpt-4o-mini
+      base-url: http://langchain4j.dev/demo/openai/v1
+      log-requests: true   # 在控制台打印请求详情（调试用）
+      log-responses: true  # 在控制台打印响应详情（调试用）
+
+  # 阿里云百炼 (DashScope) 社区版配置
+  community:
+    dashscope:
+      # 聊天模型配置 (通义千问)
+      chat-model:
+        api-key: ${DASH_SCOPE_API_KEY} # 从系统环境变量读取 API KEY
+        model-name: qwen-max
+      # 流式模型
+      streaming-chat-model:
+        api-key: ${DASH_SCOPE_API_KEY}
+        model-name: qwen-plus
+      # 向量模型配置 (用于 RAG 知识库检索)
+      embedding-model:
+        api-key: ${DASH_SCOPE_API_KEY}
+        model-name: text-embedding-v3
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  configuration:
+    # 在控制台输出执行的 SQL 语句
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 日志级别配置
+logging:
+  level:
+    root: info
